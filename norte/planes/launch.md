@@ -3,7 +3,7 @@
 Everything a stranger needs to find Closely, understand it, pay for it and bring their team.
 
 - [x] A home page that explains Closely in one screen
-- [ ] A public pricing page with both plans and what each one includes
+- [x] A public pricing page with both plans and what each one includes
 - [x] Pay with Stripe Checkout from the billing settings
 - [x] Let customers change their card or cancel through the Stripe customer portal
 - [x] Keep each workspace's plan in sync when Stripe reports a subscription change
