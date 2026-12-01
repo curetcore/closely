@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActivityFeed } from "@/components/activities/activity-feed";
+import { ActivityForm } from "@/components/activities/activity-form";
 import { StageSelect } from "@/components/deals/stage-select";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { addActivity } from "@/lib/actions/activities";
 import { deleteDeal, moveDealStage } from "@/lib/actions/deals";
+import { listActivities } from "@/lib/data/activities";
 import { getDeal } from "@/lib/data/deals";
 import { contactName, formatCents, formatDate } from "@/lib/format";
 import { requireWorkspace } from "@/lib/session";
@@ -14,8 +18,11 @@ export const metadata: Metadata = { title: "Deal" };
 
 export default async function DealPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { workspace } = await requireWorkspace();
-  const deal = await getDeal(workspace.id, id);
+  const { user, workspace } = await requireWorkspace();
+  const [deal, activities] = await Promise.all([
+    getDeal(workspace.id, id),
+    listActivities(workspace.id, { dealId: id }),
+  ]);
   if (!deal) notFound();
 
   return (
@@ -78,6 +85,11 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
               <dd>{deal.owner?.name ?? deal.owner?.email ?? "—"}</dd>
             </div>
           </dl>
+        </Card>
+        <Card className="lg:col-span-2">
+          <CardHeader title="Activity" />
+          <ActivityForm action={addActivity.bind(null, { dealId: deal.id })} />
+          <ActivityFeed activities={activities} currentUserId={user.id} />
         </Card>
       </div>
     </>

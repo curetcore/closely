@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActivityFeed } from "@/components/activities/activity-feed";
+import { ActivityForm } from "@/components/activities/activity-form";
 import { ButtonLink, Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { addActivity } from "@/lib/actions/activities";
 import { deleteContact } from "@/lib/actions/contacts";
+import { listActivities } from "@/lib/data/activities";
 import { getContact } from "@/lib/data/contacts";
 import { contactName } from "@/lib/format";
 import { requireWorkspace } from "@/lib/session";
@@ -18,8 +22,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ContactPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { workspace } = await requireWorkspace();
-  const contact = await getContact(workspace.id, id);
+  const { user, workspace } = await requireWorkspace();
+  const [contact, activities] = await Promise.all([
+    getContact(workspace.id, id),
+    listActivities(workspace.id, { contactId: id }),
+  ]);
   if (!contact) notFound();
 
   const details = [
@@ -68,6 +75,11 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
               </div>
             ) : null}
           </dl>
+        </Card>
+        <Card className="lg:col-span-2">
+          <CardHeader title="Activity" />
+          <ActivityForm action={addActivity.bind(null, { contactId: contact.id })} />
+          <ActivityFeed activities={activities} currentUserId={user.id} />
         </Card>
       </div>
     </>
