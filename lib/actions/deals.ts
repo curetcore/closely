@@ -40,6 +40,7 @@ export async function createDeal(_prev: FormState, formData: FormData): Promise<
       closedAt: isClosed(rest.stage) ? new Date() : null,
       workspaceId: workspace.id,
       ownerId: user.id,
+      stageChanges: { create: { toStage: rest.stage, changedById: user.id } },
     },
   });
 
@@ -72,7 +73,7 @@ export async function updateDeal(id: string, _prev: FormState, formData: FormDat
 }
 
 export async function moveDealStage(id: string, formData: FormData): Promise<void> {
-  const { workspace } = await requireWorkspace();
+  const { user, workspace } = await requireWorkspace();
   const to = stageSchema.parse(formData.get("stage"));
 
   const deal = await db.deal.findFirst({
@@ -84,7 +85,12 @@ export async function moveDealStage(id: string, formData: FormData): Promise<voi
   const move = planStageMove(deal, to, new Date());
   if (!move) return;
 
-  await db.deal.update({ where: { id }, data: move });
+  await db.$transaction([
+    db.deal.update({ where: { id }, data: move }),
+    db.dealStageChange.create({
+      data: { dealId: id, fromStage: deal.stage, toStage: move.stage, changedById: user.id },
+    }),
+  ]);
 
   revalidatePath("/deals");
   revalidatePath(`/deals/${id}`);

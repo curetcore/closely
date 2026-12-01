@@ -28,3 +28,11 @@ export async function getDeal(workspaceId: string, id: string) {
     },
   });
 }
+
+export async function getStageHistory(workspaceId: string, dealId: string) {
+  return db.dealStageChange.findMany({
+    where: { dealId, deal: { workspaceId } },
+    include: { changedBy: { select: { name: true, email: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+}
