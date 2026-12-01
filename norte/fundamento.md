@@ -20,8 +20,20 @@ emails you when it's time to follow up. Teams pay a flat monthly price per works
 
 ## Rules
 
-- `process.env` is read only in `lib/env.ts` (and in `prisma.config.ts`, which the Prisma CLI
-  loads on its own).
+- `lib` doesn't import from `components` or `app`. ESLint enforces it (`eslint.config.mjs`).
+- Every section under `app/(app)` (dashboard, contacts, companies, deals, reminders, settings)
+  has its own `loading.tsx` and `error.tsx`.
+- `process.env` is read only in `lib/env.ts`, which validates it with Zod. The one exception is
+  `prisma.config.ts`, which the Prisma CLI loads on its own.
+- Every server action that takes form input parses it with a Zod schema from `lib/validations`
+  before touching the database.
+- Code in `lib/data` and `lib/actions` reaches records through the current workspace's id.
+  The exceptions are creating a workspace and accepting an invite, which happen before you
+  belong to one.
+
+Where the code doesn't fully follow this yet: record ids passed to actions like "delete" or
+"mark done" are not run through Zod. They are only ever used inside a query that is also
+filtered by workspace, so a bad id finds nothing, but it isn't validated up front.
 
 ## Decisions
 
