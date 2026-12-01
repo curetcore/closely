@@ -12,6 +12,15 @@ export const STAGE_LABELS: Record<DealStage, string> = {
   LOST: "Lost",
 };
 
+/** Chance each stage ends in a win. Used for the weighted forecast. */
+export const STAGE_PROBABILITY: Record<DealStage, number> = {
+  LEAD: 0.1,
+  QUALIFIED: 0.3,
+  PROPOSAL: 0.6,
+  WON: 1,
+  LOST: 0,
+};
+
 export function isClosed(stage: DealStage): boolean {
   return stage === "WON" || stage === "LOST";
 }
@@ -21,6 +30,17 @@ type ValuedDeal = { stage: DealStage; valueCents: number };
 /** Total value of deals that are still open, in cents. Won and lost deals don't count. */
 export function pipelineValue(deals: readonly ValuedDeal[]): number {
   return deals.reduce((sum, deal) => (isClosed(deal.stage) ? sum : sum + deal.valueCents), 0);
+}
+
+/**
+ * What the open pipeline is likely worth: each open deal counted at its stage's
+ * chance of closing. Rounded to whole cents per deal.
+ */
+export function weightedForecast(deals: readonly ValuedDeal[]): number {
+  return deals.reduce(
+    (sum, deal) => (isClosed(deal.stage) ? sum : sum + Math.round(deal.valueCents * STAGE_PROBABILITY[deal.stage])),
+    0,
+  );
 }
 
 /** Buckets deals by stage, keeping every stage present (empty columns still render). */

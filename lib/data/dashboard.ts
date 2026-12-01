@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { pipelineValue, wonInMonth } from "@/lib/pipeline";
+import { pipelineValue, weightedForecast, wonInMonth } from "@/lib/pipeline";
 
 function endOfUtcDay(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
@@ -29,6 +29,7 @@ export async function getDashboard(workspaceId: string, userId: string, now: Dat
   return {
     wonThisMonth: wonInMonth(deals, now),
     pipelineValueCents: pipelineValue(deals),
+    forecastCents: weightedForecast(deals),
     openDeals: deals.filter((deal) => deal.closedAt === null).length,
     followUpsDue,
     upcoming,

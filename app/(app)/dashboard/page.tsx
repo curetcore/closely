@@ -25,7 +25,7 @@ export default async function DashboardPage() {
         description={`Here's how ${workspace.name} is doing.`}
         actions={<ButtonLink href="/deals/new">New deal</ButtonLink>}
       />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label={`Won in ${month}`}
           value={formatCents(stats.wonThisMonth.valueCents)}
@@ -36,6 +36,12 @@ export default async function DashboardPage() {
           label="Open pipeline"
           value={formatCents(stats.pipelineValueCents)}
           detail={`${stats.openDeals} open ${stats.openDeals === 1 ? "deal" : "deals"}`}
+          href="/deals"
+        />
+        <StatCard
+          label="Weighted forecast"
+          value={formatCents(stats.forecastCents)}
+          detail="Open deals × chance of closing"
           href="/deals"
         />
         <StatCard

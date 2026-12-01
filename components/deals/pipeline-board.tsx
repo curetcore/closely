@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { DealStage } from "@/lib/generated/prisma/enums";
 import { contactName, formatCents, formatDate } from "@/lib/format";
-import { STAGE_LABELS, STAGES, groupByStage } from "@/lib/pipeline";
+import { STAGE_LABELS, STAGE_PROBABILITY, STAGES, groupByStage, isClosed } from "@/lib/pipeline";
 
 type BoardDeal = {
   id: string;
@@ -26,6 +26,11 @@ export function PipelineBoard({ deals }: { deals: BoardDeal[] }) {
             <header className="flex items-baseline justify-between gap-2 px-1">
               <h2 id={`stage-${stage}`} className="text-sm font-semibold text-zinc-900">
                 {STAGE_LABELS[stage]} <span className="font-normal text-zinc-500">{stageDeals.length}</span>
+                {isClosed(stage) ? null : (
+                  <span className="ml-1.5 text-xs font-normal text-zinc-400">
+                    {Math.round(STAGE_PROBABILITY[stage] * 100)}%
+                  </span>
+                )}
               </h2>
               <span className="text-xs text-zinc-600">{formatCents(total)}</span>
             </header>

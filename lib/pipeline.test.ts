@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByStage, pipelineValue, planStageMove, wonInMonth } from "./pipeline";
+import { groupByStage, pipelineValue, planStageMove, weightedForecast, wonInMonth } from "./pipeline";
 
 describe("pipelineValue", () => {
   it("adds up open deals only", () => {
@@ -14,6 +14,30 @@ describe("pipelineValue", () => {
 
   it("is zero for an empty pipeline", () => {
     expect(pipelineValue([])).toBe(0);
+  });
+});
+
+describe("weightedForecast", () => {
+  it("weights each open deal by its stage", () => {
+    const deals = [
+      { stage: "LEAD" as const, valueCents: 1_000_00 }, // 10% → 100
+      { stage: "QUALIFIED" as const, valueCents: 1_000_00 }, // 30% → 300
+      { stage: "PROPOSAL" as const, valueCents: 1_000_00 }, // 60% → 600
+    ];
+    expect(weightedForecast(deals)).toBe(1_000_00);
+  });
+
+  it("leaves out won and lost deals; they're no longer a forecast", () => {
+    const deals = [
+      { stage: "WON" as const, valueCents: 5_000_00 },
+      { stage: "LOST" as const, valueCents: 5_000_00 },
+      { stage: "PROPOSAL" as const, valueCents: 100_00 },
+    ];
+    expect(weightedForecast(deals)).toBe(60_00);
+  });
+
+  it("rounds to whole cents", () => {
+    expect(weightedForecast([{ stage: "LEAD", valueCents: 5 }])).toBe(1);
   });
 });
 
