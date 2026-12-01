@@ -69,17 +69,29 @@ enum Role {
   MEMBER
 }
 
+enum Plan {
+  TRIAL
+  STARTER
+  TEAM
+}
+
 model Workspace {
-  id          String       @id @default(cuid())
-  name        String
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  memberships Membership[]
-  companies   Company[]
-  contacts    Contact[]
-  deals       Deal[]
-  activities  Activity[]
-  reminders   Reminder[]
+  id                   String       @id @default(cuid())
+  name                 String
+  plan                 Plan         @default(TRIAL)
+  stripeCustomerId     String?      @unique
+  stripeSubscriptionId String?      @unique
+  /// Raw Stripe subscription status (active, past_due, canceled…).
+  subscriptionStatus   String?
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  memberships          Membership[]
+  companies            Company[]
+  contacts             Contact[]
+  deals                Deal[]
+  activities           Activity[]
+  reminders            Reminder[]
 }
 
 model Membership {
