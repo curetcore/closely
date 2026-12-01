@@ -8,7 +8,7 @@ Everything a stranger needs to find Closely, understand it, pay for it and bring
 - [x] Let customers change their card or cancel through the Stripe customer portal
 - [x] Keep each workspace's plan in sync when Stripe reports a subscription change
 - [x] Stop a workspace from going over its plan's seat and contact limits
-- [ ] Welcome email the first time someone signs in
+- [x] Welcome email the first time someone signs in
 - [x] Invite email when a teammate is added to a workspace
 - [ ] Tips email three days after sign-up
 - [ ] A public changelog page
