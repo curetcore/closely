@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActivityFeed } from "@/components/activities/activity-feed";
 import { ActivityForm } from "@/components/activities/activity-form";
+import { ReminderForm } from "@/components/reminders/reminder-form";
 import { StageSelect } from "@/components/deals/stage-select";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -88,6 +89,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
         </Card>
         <Card className="lg:col-span-2">
           <CardHeader title="Activity" />
+          <ReminderForm dealId={deal.id} />
           <ActivityForm action={addActivity.bind(null, { dealId: deal.id })} />
           <ActivityFeed activities={activities} currentUserId={user.id} />
         </Card>

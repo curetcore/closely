@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActivityFeed } from "@/components/activities/activity-feed";
 import { ActivityForm } from "@/components/activities/activity-form";
+import { ReminderForm } from "@/components/reminders/reminder-form";
 import { ButtonLink, Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -78,6 +79,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
         </Card>
         <Card className="lg:col-span-2">
           <CardHeader title="Activity" />
+          <ReminderForm contactId={contact.id} />
           <ActivityForm action={addActivity.bind(null, { contactId: contact.id })} />
           <ActivityFeed activities={activities} currentUserId={user.id} />
         </Card>
