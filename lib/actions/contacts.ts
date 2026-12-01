@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireWorkspace } from "@/lib/session";
+import { countContacts } from "@/lib/data/contacts";
 import { formValues, invalid, type FormState } from "@/lib/form-state";
+import { PLANS, canAddContacts } from "@/lib/plans";
 import { contactSchema } from "@/lib/validations/contact";
 
 async function companyBelongsTo(workspaceId: string, companyId: string | undefined) {
@@ -20,6 +22,13 @@ export async function createContact(_prev: FormState, formData: FormData): Promi
 
   if (!(await companyBelongsTo(workspace.id, parsed.data.companyId))) {
     return { fieldErrors: { companyId: ["Pick a company from this workspace"] } };
+  }
+
+  if (!canAddContacts(workspace.plan, await countContacts(workspace.id))) {
+    const plan = PLANS[workspace.plan];
+    return {
+      error: `The ${plan.name} plan holds up to ${plan.contacts.toLocaleString("en-US")} contacts. Upgrade in Settings → Billing to add more.`,
+    };
   }
 
   const contact = await db.contact.create({
