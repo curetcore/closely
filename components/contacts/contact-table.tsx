@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { contactName } from "@/lib/data/contacts";
+import { contactName } from "@/lib/format";
 
 type ContactRow = {
   id: string;
