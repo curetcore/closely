@@ -4,7 +4,14 @@ const currency = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
-const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  // Dates like "expected close" are stored at UTC midnight; formatting them in the
+  // server's local time zone would show the day before.
+  timeZone: "UTC",
+});
 
 export function formatCents(cents: number): string {
   return currency.format(cents / 100);
