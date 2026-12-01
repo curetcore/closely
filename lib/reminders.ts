@@ -79,3 +79,14 @@ export function shouldSend(
 ): boolean {
   return reminder.sentAt === null && reminder.completedAt === null && reminder.dueAt <= now;
 }
+
+/** Groups reminders by the person they're assigned to, so each person gets one email. */
+export function groupByAssignee<T extends { assigneeId: string }>(reminders: readonly T[]): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const reminder of reminders) {
+    const group = groups.get(reminder.assigneeId);
+    if (group) group.push(reminder);
+    else groups.set(reminder.assigneeId, [reminder]);
+  }
+  return groups;
+}

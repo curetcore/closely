@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atSendHour, reminderStatus, scheduleFollowUp, shouldSend, skipWeekend } from "./reminders";
+import { atSendHour, groupByAssignee, reminderStatus, scheduleFollowUp, shouldSend, skipWeekend } from "./reminders";
 
 // 2026-11-18 is a Wednesday.
 const wednesday = new Date("2026-11-18T20:45:00Z");
@@ -83,5 +83,17 @@ describe("shouldSend", () => {
 
   it("waits until the due time", () => {
     expect(shouldSend({ dueAt: new Date("2026-11-18T14:00:00Z"), sentAt: null, completedAt: null }, now)).toBe(false);
+  });
+});
+
+describe("groupByAssignee", () => {
+  it("gives each person their own list, keeping order", () => {
+    const groups = groupByAssignee([
+      { id: "1", assigneeId: "ana" },
+      { id: "2", assigneeId: "ben" },
+      { id: "3", assigneeId: "ana" },
+    ]);
+    expect([...groups.keys()]).toEqual(["ana", "ben"]);
+    expect(groups.get("ana")?.map((r) => r.id)).toEqual(["1", "3"]);
   });
 });
