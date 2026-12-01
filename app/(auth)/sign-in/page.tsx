@@ -6,15 +6,25 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function SignInPage() {
+/** Only same-site paths, so the sign-in page can't be used to bounce people elsewhere. */
+function safeRedirect(callbackUrl: string | undefined): string {
+  return callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/dashboard";
+}
+
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const redirectTo = safeRedirect((await searchParams).callbackUrl);
   const session = await auth();
   if (session?.user) {
-    redirect("/dashboard");
+    redirect(redirectTo);
   }
 
   async function signInWithGoogle() {
     "use server";
-    await signIn("google", { redirectTo: "/dashboard" });
+    await signIn("google", { redirectTo });
   }
 
   return (

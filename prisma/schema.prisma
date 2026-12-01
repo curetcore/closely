@@ -20,6 +20,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   memberships   Membership[]
+  invitesSent   Invite[]
   ownedContacts Contact[]    @relation("ContactOwner")
   ownedDeals    Deal[]       @relation("DealOwner")
   activities    Activity[]
@@ -87,6 +88,7 @@ model Workspace {
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
   memberships          Membership[]
+  invites              Invite[]
   companies            Company[]
   contacts             Contact[]
   deals                Deal[]
@@ -105,6 +107,23 @@ model Membership {
 
   @@unique([userId, workspaceId])
   @@index([workspaceId])
+}
+
+model Invite {
+  id          String    @id @default(cuid())
+  email       String
+  role        Role      @default(MEMBER)
+  /// SHA-256 of the token in the invite link. The token itself is never stored.
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  workspaceId String
+  invitedById String
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy   User      @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, acceptedAt])
 }
 
 // ── CRM ──────────────────────────────────────────────────────────────
