@@ -4,8 +4,9 @@ A lightweight CRM for small teams. Contacts and companies, deals on a pipeline b
 notes and calls on every record, follow-up reminders by email, team invites and Stripe
 billing. Built to be set up in a minute, not configured for a week.
 
-What Closely is for, its rules and the decisions behind it live in
-[`norte/fundamento.md`](norte/fundamento.md). Plans in progress are in [`norte/planes/`](norte/planes).
+What Closely is for and the rules every change keeps live in [`norte/fundamento.md`](norte/fundamento.md).
+What was decided and why is in [`DECISIONS.md`](DECISIONS.md), the plans in progress are in
+[`norte/planes/`](norte/planes), and how each part works is in [`docs/`](docs).
 
 ## Stack
 
@@ -25,7 +26,8 @@ components/   UI, grouped by feature; components/ui holds the small shared primi
 lib/          everything that isn't UI: data access, server actions, validation, billing, rules
 emails/       React Email templates
 prisma/       schema and migrations
-norte/        what Closely is, its rules, and plans
+docs/         how each part works: architecture, data model, pipeline, follow-ups, billing, team
+norte/        what Closely is, its rules, its plans and what was found wrong
 ```
 
 ## Running it locally
