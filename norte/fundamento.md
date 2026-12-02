@@ -1,51 +1,66 @@
 # Closely
 
-Closely is a lightweight CRM for small teams (2 to 10 people) who sell to other businesses
-and have outgrown a spreadsheet, but don't want to configure a big sales tool.
-It keeps contacts, companies and deals in one place, shows the pipeline as a board, and
-emails you when it's time to follow up. Teams pay a flat monthly price per workspace.
+## What it is
 
-## Modules
+Closely is a lightweight CRM. It keeps contacts, companies and deals in one place, shows the
+pipeline as a board, logs every note and call on the record it belongs to, and emails you when
+it's time to follow up. A team sets it up in a minute instead of configuring it for a week.
 
-- **Contacts and companies**: the people you talk to and the businesses they work at.
-- **Deals**: opportunities with a value, moving through five stages (Lead, Qualified,
-  Proposal, Won, Lost), shown as a board.
-- **Activities**: notes, calls, emails and meetings logged on a contact or a deal.
-- **Follow-ups**: reminders with a due date; a scheduled job emails them when they're due.
-- **Dashboard**: the home screen. Deals won this month, open pipeline value, a weighted
-  forecast and follow-ups due.
-- **Team**: members of a workspace and email invites.
-- **Billing**: plans, Stripe Checkout, the Stripe customer portal and the webhook that keeps
-  the plan in sync.
-- **Marketing site**: public home, pricing and changelog pages.
+## Who it's for
+
+Small teams, 2 to 10 people, who sell to other businesses. They have outgrown a spreadsheet of
+contacts but don't want a big sales tool with fields nobody fills in. They pay one flat monthly
+price per workspace, not per seat.
+
+## How it runs
+
+- **One Next.js app** (App Router, React 19, server actions). There is no separate backend and no
+  public API: forms call the server directly.
+- **PostgreSQL through Prisma.** Every record belongs to a workspace, and every query is filtered
+  by the current workspace's id.
+- **Google sign-in through Auth.js**, with sessions stored in the database.
+- **Stripe** for billing: Checkout to subscribe, the customer portal to change a card or cancel,
+  and a webhook (`app/api/stripe/webhook`) that keeps each workspace's plan in sync.
+- **Resend** sends the welcome, invite and follow-up emails, written with React Email.
+- **A cron route** (`app/api/cron/reminders`) emails follow-ups that are due. An outside scheduler
+  calls it every 15 minutes.
+
+The modules, and what each one owns:
+
+| Module | What it owns | Where it lives |
+|---|---|---|
+| Contacts and companies | The people you talk to and the businesses they work at | `app/(app)/contacts`, `app/(app)/companies`, `lib/data/contacts.ts` |
+| Deals | Opportunities with a value, moving through five stages on a board | `app/(app)/deals`, `lib/pipeline.ts` |
+| Activities | Notes, calls, emails and meetings on a contact or a deal | `components/activities`, `lib/data/activities.ts` |
+| Follow-ups | Reminders with a due date, and the job that emails them | `app/(app)/reminders`, `lib/reminders.ts`, `app/api/cron/reminders` |
+| Dashboard | Deals won this month, open pipeline, weighted forecast, follow-ups due | `app/(app)/dashboard`, `lib/data/dashboard.ts` |
+| Team | Members of a workspace and email invites | `app/(app)/settings/team`, `lib/actions/team.ts` |
+| Billing | Plans, their limits, Checkout, the portal and the webhook | `lib/plans.ts`, `lib/billing.ts`, `app/api/stripe` |
+| Marketing site | Public home, pricing and changelog | `app/(marketing)` |
 
 ## Rules
 
-- `lib` doesn't import from `components` or `app`. ESLint enforces it (`eslint.config.mjs`).
-- Every section under `app/(app)` (dashboard, contacts, companies, deals, reminders, settings)
-  has its own `loading.tsx` and `error.tsx`.
-- `process.env` is read only in `lib/env.ts`, which validates it with Zod. The one exception is
-  `prisma.config.ts`, which the Prisma CLI loads on its own.
-- Every server action that takes form input parses it with a Zod schema before touching the
-  database. The schemas live in `lib/validations`, except the one-field plan choice in
-  `lib/actions/billing.ts`.
-- Code in `lib/data` and `lib/actions` reaches records through the current workspace's id.
-  The exceptions are creating a workspace and accepting an invite, which happen before you
-  belong to one.
+- `lib` doesn't import from `components`
+- `lib` doesn't import from `app`
+- `emails` doesn't import from `app`
+- `process.env` is read only in `lib/env.ts`, which validates it with Zod. The one exception is `prisma.config.ts`, which the Prisma CLI loads on its own
+- Every section under `app/(app)` has its own `loading.tsx` and `error.tsx`
+- Every server action that takes form input parses it with a Zod schema from `lib/validations` before touching the database
+- Code in `lib/data` and `lib/actions` reaches records through the current workspace's id. The only exceptions are creating a workspace and accepting an invite
+- Money is stored in cents, as integers
 
-Where the code doesn't fully follow this yet: record ids passed to actions like "delete" or
-"mark done" are not run through Zod. They are only ever used inside a query that is also
-filtered by workspace, so a bad id finds nothing, but it isn't validated up front.
+## What's not touched
 
-## Decisions
+- **The five pipeline stages** (Lead, Qualified, Proposal, Won, Lost). Custom stages are planned,
+  not improvised: see `norte/planes/pipeline-v2.md`.
+- **Sign-in is Google only.** No passwords, no sign-up form.
+- **One flat price per workspace.** No per-seat billing.
+- **A workspace's plan changes only through the Stripe webhook**, never from the app itself.
 
-- **One workspace per team, flat price.** Small teams don't want per-seat math; each plan has
-  a seat and contact limit instead.
-- **Google sign-in only.** No passwords to store or reset, and every small team already has
-  Google accounts.
-- **Server actions instead of a REST API.** There is no public API yet, so forms call the server
-  directly. Apart from Auth.js's own route, the Stripe webhook and the reminders cron job are the
-  only route handlers.
-- **Fixed pipeline stages.** Five stages cover how small teams sell. Custom stages can wait
-  until someone asks for them.
-- **Money is stored in cents as integers.** No floating point rounding on deal values.
+## The documents that rule
+
+- `DECISIONS.md`: what was decided and why, one row per decision.
+- `norte/planes/`: the plans in progress, with their tasks.
+- `norte/planes/hallazgos.md`: what was found wrong in the project, one task per thing.
+- `docs/`: how each part works, for whoever joins the team.
+- `README.md`: how to run it locally.
