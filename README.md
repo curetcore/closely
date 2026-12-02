@@ -32,7 +32,7 @@ norte/        what Closely is, its rules, its plans and what was found wrong
 
 ## Running it locally
 
-You need Node 22+ and a PostgreSQL database.
+You need Node 24+ (it ships npm 11, which wrote the lock file) and a PostgreSQL database.
 
 ```bash
 npm install                 # also generates the Prisma client
