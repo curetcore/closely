@@ -2,8 +2,6 @@ import type { DealStage } from "@/lib/generated/prisma/enums";
 
 export const STAGES: readonly DealStage[] = ["LEAD", "QUALIFIED", "PROPOSAL", "WON", "LOST"];
 
-export const OPEN_STAGES: readonly DealStage[] = ["LEAD", "QUALIFIED", "PROPOSAL"];
-
 export const STAGE_LABELS: Record<DealStage, string> = {
   LEAD: "Lead",
   QUALIFIED: "Qualified",

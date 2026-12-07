@@ -8,5 +8,3 @@ export const contactSchema = z.object({
   title: z.string().max(80).optional(),
   companyId: z.string().optional(),
 });
-
-export type ContactInput = z.infer<typeof contactSchema>;

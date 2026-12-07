@@ -10,5 +10,3 @@ export const companySchema = z.object({
     .optional(),
   industry: z.string().max(80).optional(),
 });
-
-export type CompanyInput = z.infer<typeof companySchema>;

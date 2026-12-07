@@ -4,7 +4,7 @@
  */
 
 /** 13:00 UTC is morning across the Americas and afternoon in Europe. */
-export const SEND_HOUR_UTC = 13;
+const SEND_HOUR_UTC = 13;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

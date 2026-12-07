@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ACTIVITY_TYPES = ["NOTE", "CALL", "EMAIL", "MEETING"] as const;
+const ACTIVITY_TYPES =["NOTE", "CALL", "EMAIL", "MEETING"] as const;
 
 export const activitySchema = z.object({
   type: z.enum(ACTIVITY_TYPES).default("NOTE"),

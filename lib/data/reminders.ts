@@ -23,9 +23,3 @@ export async function listRecentlyCompleted(workspaceId: string, assigneeId: str
     take: 10,
   });
 }
-
-export async function countDueReminders(workspaceId: string, assigneeId: string, before: Date) {
-  return db.reminder.count({
-    where: { workspaceId, assigneeId, completedAt: null, dueAt: { lt: before } },
-  });
-}
